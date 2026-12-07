@@ -640,3 +640,11 @@ $string['widgets:user_not_connected'] = 'No eduvidual.at account connected';
 $string['widgets:show_all_entries'] = 'Display all';
 $string['widgets:course_list:no_courses'] = 'You are not enrolled in any courses!';
 $string['widgets:timeline:no_entries'] = 'The timeline is empty!';
+
+// BIP interface: error messages.
+$string['bip:wronghttpcode'] = 'BIP responded with HTTP {$a->code} (curl: {$a->error}) for {$a->url}: {$a->output}';
+$string['bip:jsondecodefailed'] = 'BIP response from {$a->url} is not valid JSON: {$a->output}';
+$string['bip:statusnotsuccess'] = 'BIP response has type "{$a->type}" instead of "success": {$a->output}';
+$string['bip:missingbasicauth'] = 'BIP basic auth is not configured (local_eduvidual/bip_basicauth)';
+$string['bip:schulennotarray'] = 'BIP returned {$a} instead of an array for the schools';
+$string['bip:userfieldmissing'] = 'Required field "{$a->field}" is missing in the BIP user data';

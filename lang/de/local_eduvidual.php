@@ -632,3 +632,11 @@ $string['widgets:user_not_connected'] = 'Kein eduvidual.at-Konto verknüpft';
 $string['widgets:show_all_entries'] = 'Alle anzeigen';
 $string['widgets:course_list:no_courses'] = 'Sie sind in keinen Kursen eingeschrieben!';
 $string['widgets:timeline:no_entries'] = 'Die Zeitleiste enthält keine Einträge!';
+
+// BIP-Schnittstelle: Fehlermeldungen.
+$string['bip:wronghttpcode'] = 'BIP antwortete mit HTTP {$a->code} (curl: {$a->error}) auf {$a->url}: {$a->output}';
+$string['bip:jsondecodefailed'] = 'BIP-Antwort von {$a->url} ist kein gültiges JSON: {$a->output}';
+$string['bip:statusnotsuccess'] = 'BIP-Antwort hat type "{$a->type}" statt "success": {$a->output}';
+$string['bip:missingbasicauth'] = 'BIP Basic Auth ist nicht konfiguriert (local_eduvidual/bip_basicauth)';
+$string['bip:schulennotarray'] = 'BIP lieferte für die Schulen {$a} statt eines Arrays';
+$string['bip:userfieldmissing'] = 'Pflichtfeld "{$a->field}" fehlt in den BIP-Userdaten';
