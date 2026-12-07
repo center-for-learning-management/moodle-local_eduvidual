@@ -60,18 +60,42 @@ class bip_helper {
 
         $returncode = (int)($curl->get_info()['http_code'] ?? 0);
         if ($returncode != 200) {
-            throw new \moodle_exception('bip:wronghttpcode', 'local_eduvidual', '', (object)['code' => $returncode, 'output' => $result]);
+            // Fehlerdetails (HTTP-Code, curl-Fehler, Anfang der Antwort) in die Exception packen,
+            // sonst steht im Task-Log nur der Fehlercode und die Ursache bleibt unsichtbar.
+            throw new \moodle_exception('bip:wronghttpcode', 'local_eduvidual', '', (object)[
+                'code' => $returncode,
+                'url' => $url,
+                'error' => ($curl->error ?? '') !== '' ? $curl->error : '-',
+                'output' => static::shorten_response($result),
+            ]);
         }
 
-        $jsondata = json_decode($result);
+        $jsondata = json_decode((string)$result);
         if (!$jsondata) {
-            throw new \moodle_exception('bip:jsondecodefailed', 'local_eduvidual');
+            throw new \moodle_exception('bip:jsondecodefailed', 'local_eduvidual', '', (object)[
+                'url' => $url,
+                'output' => static::shorten_response($result),
+            ]);
         }
         if ($jsondata->type != 'success') {
-            throw new \moodle_exception('bip:statusnotsuccess', 'local_eduvidual', '', $jsondata->type);
+            throw new \moodle_exception('bip:statusnotsuccess', 'local_eduvidual', '', (object)[
+                'type' => $jsondata->type ?? '?',
+                'output' => static::shorten_response($result),
+            ]);
         }
 
         return $jsondata;
+    }
+
+    /**
+     * Kürzt eine HTTP-Antwort für Fehlermeldungen (Whitespace normalisiert, max. 500 Zeichen).
+     */
+    private static function shorten_response($response): string {
+        if (!is_string($response) || $response === '') {
+            return '(leere Antwort)';
+        }
+        $response = trim(preg_replace('/\s+/u', ' ', $response) ?? $response);
+        return mb_strlen($response) > 500 ? mb_substr($response, 0, 500) . ' ...' : $response;
     }
 
     private static function build_bip_url(string $iface): string {
@@ -882,7 +906,6 @@ class bip_helper {
                     }
                     $countdelete++;
                 }
-
             }
 
             mtrace("Seite {$pages} fertig: kumuliert {$countinsert} angelegt, {$countupdate} aktualisiert, {$countdelete} gelöscht");
