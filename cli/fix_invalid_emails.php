@@ -24,7 +24,13 @@ if (!$execute) {
 
 cli_heading('Formel als E-Mail-Adresse');
 $stats = ['gelöscht' => 0, 'übersprungen' => 0, 'fehlgeschlagen' => 0];
-$users = $DB->get_records_select('user', "deleted = 0 AND (email LIKE '=%' OR username LIKE '=%')", null, 'id');
+// Mit einem Apostroph davor speichert Excel die Formel als Text.
+$users = $DB->get_records_select(
+    'user',
+    'deleted = 0 AND (email LIKE ? OR email LIKE ? OR username LIKE ? OR username LIKE ?)',
+    ['=%', "'=%", '=%', "'=%"],
+    'id'
+);
 foreach ($users as $user) {
     $line = "{$user->id} | {$user->firstname} {$user->lastname} | {$user->email} | angelegt " . date('Y-m-d', $user->timecreated);
 
@@ -60,10 +66,11 @@ foreach ($rs as $user) {
 $rs->close();
 
 foreach ($users as $user) {
-    // Nur korrigieren, was eindeutig ist: Leerzeichen am Rand, unsichtbare Zeichen und der Vorname zwischen dem letzten + und dem @.
+    // Nur korrigieren, was eindeutig ist: Leerzeichen am Rand und neben . oder @, unsichtbare Zeichen
+    // und der Vorname zwischen dem letzten + und dem @.
     // Andere Zeichen (z.B. Umlaute vor dem +) nicht ersetzen, denn das könnte die E-Mail-Adresse einer anderen Person ergeben,
     // die dann über "Passwort vergessen" in das Konto kommt.
-    $newemail = preg_replace('!^\s+|\s+$|[\p{Cc}\p{Cf}]!u', '', $user->email);
+    $newemail = preg_replace('!^\s+|\s+$|\s+(?=[.@])|(?<=[.@])\s+|[\p{Cc}\p{Cf}]!u', '', $user->email);
     $newemail = preg_replace_callback(
         '!\+([^+@]*)@!u',
         fn($matches) => '+' . \auth_shibboleth_link\lib::clean_email_suffix($matches[1]) . '@',
