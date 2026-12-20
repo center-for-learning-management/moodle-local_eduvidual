@@ -55,6 +55,13 @@ class hook_callbacks {
             }
         }
 
+        // Moodle links to its own form for new courses in many places (e.g. course overview, course management),
+        // but courses have to be created with the eduvidual form. With an id an existing course is edited.
+        // Admins still need the Moodle form for courses outside of the schools, they only get a hint in the form.
+        if ($script == '/course/edit.php' && !optional_param('id', 0, PARAM_INT) && !is_siteadmin()) {
+            redirect(new \moodle_url('/local/eduvidual/pages/createcourse.php'));
+        }
+
         // Protect core question bank from being exported.
         if ($script == '/question/export.php' && !is_siteadmin()) {
             $category = optional_param('category', 0, PARAM_RAW);
@@ -191,6 +198,14 @@ class hook_callbacks {
         if ($script == '/login/signup.php') {
             echo $OUTPUT->render_from_template('local_eduvidual/inject', ['signupPage' => 1]);
         }
+
+        // All others are redirected to the eduvidual form in after_config().
+        if ($script == '/course/edit.php' && !optional_param('id', 0, PARAM_INT) && is_siteadmin()) {
+            $url = new \moodle_url('/local/eduvidual/pages/createcourse.php');
+            \core\notification::warning('Achtung: Nur Admins sehen dieses Formular. Alle anderen werden automatisch zum ' .
+                '<a href="' . $url->out() . '">eduvidual-Formular „Kurs erstellen“</a> weitergeleitet.');
+        }
+
         if ($script == '/course/edit.php') {
             echo $OUTPUT->render_from_template('local_eduvidual/inject', ['courseEditPage' => 1, 'userid' => $USER->id, 'issiteadmin' => is_siteadmin()]);
         }

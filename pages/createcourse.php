@@ -63,7 +63,10 @@ $redirect = '';
 $msg = array();
 
 if ($formsent) {
-    $org = \local_eduvidual\locallib::get_organisations_check($orgs, $orgid);
+    require_sesskey();
+
+    // Not get_organisations_check(), because it falls back to another school if the user doesn't belong to the given one.
+    $org = current(array_filter($orgs, fn($org) => $org->orgid == $orgid));
 
     if (empty($subcat1)) {
         $msg[] = $OUTPUT->render_from_template('local_eduvidual/alert', array(
@@ -333,6 +336,7 @@ if (count($msg) > 0) {
             'multipleorgs' => (count($_orgs) > 1),
             'orgs' => $_orgs,
             'orgfirst' => $_orgs[0]->orgid,
+            'sesskey' => sesskey(),
             'subcats1' => $subcats1,
             'subcats2' => $subcats2,
             'subcats3' => $subcats3,
