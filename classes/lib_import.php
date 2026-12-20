@@ -95,8 +95,10 @@ class local_eduvidual_lib_import {
             $obj = new stdClass();
             for ($col = 1; $col < $maxcols; $col++) {
                 if (!empty($colids[$col])) {
-                    // convert Cell object to string, to get the actual value
-                    $obj->{$colids[$col]} = (string)$sheet->getCell([$col, $row]);
+                    $cell = $sheet->getCell([$col, $row]);
+                    // For formulas the Cell object as string is the formula itself, so use the result saved by Excel.
+                    // It is null for all other cells, there convert the Cell object to string to get the actual value.
+                    $obj->{$colids[$col]} = (string)($cell->getOldCalculatedValue() ?? $cell);
                     if (!empty($obj->{$colids[$col]}))
                         $foundany = true;
                 }
@@ -255,7 +257,7 @@ class local_eduvidual_lib_import_compiler_user extends local_eduvidual_lib_impor
             unset($obj->bunch);
         }
 
-        $obj->email = filter_var($obj->email, FILTER_SANITIZE_EMAIL);
+        // Don't sanitize the address first, that would silently turn invalid ones into other, valid-looking addresses.
         if (!filter_var($obj->email, FILTER_VALIDATE_EMAIL)) {
             $payload->processed = false;
             $payload->action = get_string('import:invalid_email', 'local_eduvidual');
