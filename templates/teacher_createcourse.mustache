@@ -16,7 +16,7 @@
 }}
 
 <form id="{{uniqid}}-form" action="{{wwwroot}}/local/eduvidual/pages/createcourse.php" method="POST" enctype="multipart/form-data"
-    onsubmit="var form = this; require(['jquery'], function($) { console.log(form, $(form)); $(form).find(':submit').prop('disabled', true).addClass('disabled'); form.submit(); }); return false;">
+    onsubmit="var form = this; require(['jquery'], function($) { $(form).find(':submit').prop('disabled', true).addClass('disabled'); form.submit(); }); return false;">
     <input type="hidden" id="{{uniqid}}-formsent" name="formsent" value="1" />
     <input type="hidden" name="sesskey" value="{{sesskey}}" />
     {{^multipleorgs}}
