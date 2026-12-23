@@ -95,6 +95,8 @@ class bip_helper {
             return '(leere Antwort)';
         }
         $response = trim(preg_replace('/\s+/u', ' ', $response) ?? $response);
+        // bPK ist nach E-GovG geschützt - nicht ins Task-Log (z.B. wenn eine Antwort mit Userdaten abgeschnitten ist).
+        $response = preg_replace('!("bpkbf"\s*:\s*")[^"]*!', '$1***', $response);
         return mb_strlen($response) > 500 ? mb_substr($response, 0, 500) . ' ...' : $response;
     }
 
@@ -906,7 +908,6 @@ class bip_helper {
                     }
                     $countdelete++;
                 }
-
             }
 
             mtrace("Seite {$pages} fertig: kumuliert {$countinsert} angelegt, {$countupdate} aktualisiert, {$countdelete} gelöscht");
